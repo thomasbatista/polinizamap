@@ -1,1 +1,73 @@
-<p>login works!</p>
+<div class="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+  <div class="w-full max-w-md bg-white rounded-2xl shadow-md p-8">
+    <h1 class="text-2xl font-bold text-gray-900 mb-1">PolinizaMap</h1>
+    <p class="text-gray-500 mb-6">Entre na sua conta para continuar</p>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+      <div>
+        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+          E-mail
+        </label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
+          placeholder="seu@email.com"
+        />
+        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+          <p class="text-red-500 text-sm mt-1">
+            @if (form.get('email')?.hasError('required')) {
+              E-mail é obrigatório.
+            } @else if (form.get('email')?.hasError('email')) {
+              Digite um e-mail válido.
+            }
+          </p>
+        }
+      </div>
+
+      <div>
+        <label for="senha" class="block text-sm font-medium text-gray-700 mb-1">
+          Senha
+        </label>
+        <input
+          id="senha"
+          type="password"
+          formControlName="senha"
+          class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500"
+          placeholder="••••••••"
+        />
+        @if (form.get('senha')?.invalid && form.get('senha')?.touched) {
+          <p class="text-red-500 text-sm mt-1">
+            @if (form.get('senha')?.hasError('required')) {
+              Senha é obrigatória.
+            } @else if (form.get('senha')?.hasError('minlength')) {
+              A senha deve ter no mínimo 6 caracteres.
+            }
+          </p>
+        }
+      </div>
+
+      @if (errorMessage) {
+        <p class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-2">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <button
+        type="submit"
+        [disabled]="loading"
+        class="w-full bg-green-600 hover:bg-green-700 disabled:bg-green-300 text-white font-medium py-2 rounded-lg transition"
+      >
+        {{ loading ? 'Entrando...' : 'Entrar' }}
+      </button>
+    </form>
+
+    <p class="text-sm text-gray-500 mt-6 text-center">
+      Não tem conta?
+      <a routerLink="/register" class="text-green-600 font-medium hover:underline">
+        Cadastre-se
+      </a>
+    </p>
+  </div>
+</div>
