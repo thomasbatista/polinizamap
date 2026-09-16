@@ -12,6 +12,7 @@ export interface RegisterRequest {
   nome: string;
   email: string;
   senha: string;
+  role: 'CIDADAO';
 }
 
 export interface User {
