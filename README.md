@@ -1,59 +1,41 @@
-# PolinizaFrontend
+# PolinizaFrontend (Angular)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.8.
+Frontend Angular para o PolinizaMap — plataforma colaborativa de monitoramento de fauna polinizadora, onde cidadãos registram avistamentos de animais polinizadores e pesquisadores/admins validam os dados.
 
-## Development server
+Desenvolvido como Projeto Final da disciplina Desenvolvimento Web 3 (CJOWEB3) — IFSP Campos do Jordão. Existe também uma versão em React deste frontend.
 
-To start a local development server, run:
+## Tecnologias
+
+Angular 22 · TypeScript · Tailwind CSS · Leaflet · RxJS · JWT
+
+## Funcionalidades (Parte 1)
+
+- Login e cadastro de usuários (autenticação JWT)
+- Página principal com mapa interativo (Leaflet) exibindo os avistamentos
+- Navbar com usuário logado e logout
+- Rotas protegidas por autenticação
+
+## Como rodar
+
+Requer o backend do PolinizaMap rodando em `http://localhost:8080`.
 
 ```bash
+npm install
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Acesse `http://localhost:4200`.
 
-## Code scaffolding
+### Contas de demonstração
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+| E-mail | Senha | Role |
+|---|---|---|
+| visitante@polinizamap.com | polinizamap123 | CIDADAO |
+| pesquisador.demo@polinizamap.com | polinizamap123 | PESQUISADOR |
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
+## Build e testes
 
 ```bash
-ng build
+ng build   # gera build em dist/
+ng test    # executa testes unitários
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
