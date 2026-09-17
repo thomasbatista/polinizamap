@@ -5,7 +5,6 @@ export interface LoginRequest {
 
 export interface LoginResponse {
   token: string;
-  usuario: User;
 }
 
 export interface RegisterRequest {
@@ -16,8 +15,6 @@ export interface RegisterRequest {
 }
 
 export interface User {
-  id: string;
-  nome: string;
   email: string;
   role: 'CIDADAO' | 'PESQUISADOR' | 'ADMIN';
 }

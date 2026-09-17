@@ -3,6 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegisterRequest, User, AuthState } from '../models/auth.model';
 
+interface JwtPayload {
+  sub: string;
+  role: 'CIDADAO' | 'PESQUISADOR' | 'ADMIN';
+  iat: number;
+  exp: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -25,20 +32,19 @@ export class AuthService {
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, credentials)
       .pipe(
-        tap(response => this.setSession(response))
+        tap(response => this.setSession(response.token))
       );
   }
 
   register(data: RegisterRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/register`, data)
       .pipe(
-        tap(response => this.setSession(response))
+        tap(response => this.setSession(response.token))
       );
   }
 
   logout(): void {
     localStorage.removeItem('token');
-    localStorage.removeItem('user');
     this.authState.next({
       user: null,
       token: null,
@@ -62,25 +68,35 @@ export class AuthService {
     return this.authState.value.user?.role === role;
   }
 
-  private setSession(response: LoginResponse): void {
-    localStorage.setItem('token', response.token);
-    localStorage.setItem('user', JSON.stringify(response.usuario));
+  private setSession(token: string): void {
+    const user = this.decodeToken(token);
+    localStorage.setItem('token', token);
     this.authState.next({
-      user: response.usuario,
-      token: response.token,
+      user,
+      token,
       isAuthenticated: true
     });
   }
 
+  private decodeToken(token: string): User | null {
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload: JwtPayload = JSON.parse(payloadJson);
+      return { email: payload.sub, role: payload.role };
+    } catch {
+      return null;
+    }
+  }
+
   private restoreSession(): void {
     const token = localStorage.getItem('token');
-    const userJson = localStorage.getItem('user');
 
-    if (token && userJson) {
-      try {
-        const user = JSON.parse(userJson);
+    if (token) {
+      const user = this.decodeToken(token);
+      if (user) {
         this.authState.next({ user, token, isAuthenticated: true });
-      } catch {
+      } else {
         this.logout();
       }
     }
