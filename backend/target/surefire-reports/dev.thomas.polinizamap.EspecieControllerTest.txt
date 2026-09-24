@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: dev.thomas.polinizamap.EspecieControllerTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.542 s -- in dev.thomas.polinizamap.EspecieControllerTest
