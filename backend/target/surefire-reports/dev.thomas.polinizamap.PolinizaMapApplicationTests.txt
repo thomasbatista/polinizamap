@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: dev.thomas.polinizamap.PolinizaMapApplicationTests
 -------------------------------------------------------------------------------
-Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.645 s -- in dev.thomas.polinizamap.PolinizaMapApplicationTests
+Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.417 s -- in dev.thomas.polinizamap.PolinizaMapApplicationTests

@@ -17,11 +17,28 @@ Angular 22 · TypeScript · Tailwind CSS · Leaflet · RxJS · JWT
 
 ## Como rodar
 
-Requer o backend do PolinizaMap rodando em `http://localhost:8080`.
+Requer:
+- Java 17
+- PostgreSQL em `localhost:5432`
+- backend do PolinizaMap rodando em `http://localhost:8080`
+
+No backend:
 
 ```bash
+cd backend
+docker compose up -d postgres
+set JAVA_HOME=C:\Program Files\Microsoft\jdk-17.0.20.101-hotspot
+set PATH=%JAVA_HOME%\bin;%PATH%
+set JWT_KEY=testSecretKeyThatIsAtLeast256BitsLongForTestingPurposesOnly!!
+./mvnw spring-boot:run
+```
+
+No frontend:
+
+```bash
+cd frontend
 npm install
-ng serve
+npm start -- --host 0.0.0.0 --port 4200
 ```
 
 Acesse `http://localhost:4200`.
@@ -36,6 +53,15 @@ Acesse `http://localhost:4200`.
 ## Build e testes
 
 ```bash
-ng build   # gera build em dist/
-ng test    # executa testes unitários
+cd frontend
+npm run build   # gera build em dist/
+# e opcionalmente
+npm test        # executa testes unitários
+```
+
+Para validar o backend:
+
+```bash
+cd backend
+./mvnw test
 ```
