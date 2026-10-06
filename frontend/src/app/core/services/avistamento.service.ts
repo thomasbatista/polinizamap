@@ -1,7 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AvistamentoResponse } from '../models/avistamento.model';
+import {
+  AvistamentoRequest,
+  AvistamentoResponse,
+  StatusAvistamento,
+  ValidacaoRequest,
+} from '../models/avistamento.model';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +15,19 @@ export class AvistamentoService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:8080';
 
-  listar(): Observable<AvistamentoResponse[]> {
-    return this.http.get<AvistamentoResponse[]>(`${this.apiUrl}/avistamentos`);
+  listar(status?: StatusAvistamento): Observable<AvistamentoResponse[]> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<AvistamentoResponse[]>(`${this.apiUrl}/avistamentos`, { params });
+  }
+
+  criar(request: AvistamentoRequest): Observable<AvistamentoResponse> {
+    return this.http.post<AvistamentoResponse>(`${this.apiUrl}/avistamentos`, request);
+  }
+
+  validar(id: number, request: ValidacaoRequest): Observable<AvistamentoResponse> {
+    return this.http.patch<AvistamentoResponse>(`${this.apiUrl}/avistamentos/${id}/validar`, request);
   }
 }
