@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { publicGuard } from './core/guards/public.guard';
+import { researcherGuard } from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -27,5 +28,10 @@ export const routes: Routes = [
   path: 'avistamentos/novo',
   canActivate: [authGuard],
   loadComponent: () => import('./features/avistamentos/novo-avistamento/novo-avistamento').then(m => m.NovoAvistamento)
+  },
+  {
+  path: 'validacao',
+  canActivate: [authGuard, researcherGuard],
+  loadComponent: () => import('./features/avistamentos/validacao/validacao').then(m => m.Validacao)
   }
 ];

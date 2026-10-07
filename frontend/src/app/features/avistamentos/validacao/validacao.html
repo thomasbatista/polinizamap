@@ -1,0 +1,64 @@
+@if (loading) {
+  <div class="flex items-center justify-center py-16">
+    <p class="text-slate-500">Carregando avistamentos pendentes...</p>
+  </div>
+} @else {
+  <div class="mx-auto max-w-2xl px-4 py-8">
+    <h1 class="mb-6 text-2xl font-semibold text-slate-800">Validação de Avistamentos</h1>
+
+    @if (avistamentos.length === 0) {
+      <p class="text-sm text-slate-500">Nenhum avistamento pendente.</p>
+    } @else {
+      <div class="flex flex-col gap-4">
+        @for (avistamento of avistamentos; track avistamento.id) {
+          <div class="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="flex flex-col gap-1">
+              <span class="font-semibold text-slate-800">{{ avistamento.especieNomePopular }}</span>
+              <span class="text-sm text-slate-500">
+                {{ avistamento.regiaoNome }} — {{ avistamento.regiaoCidade }}
+              </span>
+              <span class="text-sm text-slate-500">
+                Avistado por {{ avistamento.usuarioNome }} em {{ formatarData(avistamento.dataHora) }}
+              </span>
+              @if (avistamento.descricao) {
+                <p class="mt-1 text-sm text-slate-700">{{ avistamento.descricao }}</p>
+              }
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label [for]="'nota-' + avistamento.id" class="text-sm font-medium text-slate-700">
+                Nota de validação (opcional)
+              </label>
+              <textarea
+                [id]="'nota-' + avistamento.id"
+                rows="2"
+                [(ngModel)]="notas[avistamento.id]"
+                [ngModelOptions]="{ standalone: true }"
+                class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+              ></textarea>
+            </div>
+
+            <div class="flex gap-2">
+              <button
+                type="button"
+                [disabled]="enviandoId === avistamento.id"
+                (click)="validar(avistamento, 'APROVADO')"
+                class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+              >
+                Aprovar
+              </button>
+              <button
+                type="button"
+                [disabled]="enviandoId === avistamento.id"
+                (click)="validar(avistamento, 'REJEITADO')"
+                class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                Rejeitar
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}
