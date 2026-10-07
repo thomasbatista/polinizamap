@@ -45,10 +45,11 @@ Acesse `http://localhost:4200`.
 
 ### Contas de demonstração
 
-| E-mail | Senha | Role |
+| Email | Senha | Role |
 |---|---|---|
 | visitante@polinizamap.com | polinizamap123 | CIDADAO |
 | pesquisador.demo@polinizamap.com | polinizamap123 | PESQUISADOR |
+| admin.demo@polinizamap.com | polinizamap123 | ADMIN |
 
 ## Build e testes
 
