@@ -22,5 +22,10 @@ export const routes: Routes = [
     path: 'mapa',
     canActivate: [authGuard],
     loadComponent: () => import('./features/map/mapa/mapa').then(m => m.Mapa)
+  },
+  {
+  path: 'avistamentos/novo',
+  canActivate: [authGuard],
+  loadComponent: () => import('./features/avistamentos/novo-avistamento/novo-avistamento').then(m => m.NovoAvistamento)
   }
 ];

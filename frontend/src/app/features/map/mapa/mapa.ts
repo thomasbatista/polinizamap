@@ -3,19 +3,11 @@ import { CommonModule } from '@angular/common';
 import * as L from 'leaflet';
 import { AvistamentoService } from '../../../core/services/avistamento.service';
 import { AvistamentoResponse, LABEL_STATUS } from '../../../core/models/avistamento.model';
+import { configureLeafletDefaultIcon } from '../../../shared/leaflet-icon.config';
+
+configureLeafletDefaultIcon();
 
 const CENTRO_PADRAO: [number, number] = [-14.235, -51.9253];
-
-const iconDefault = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41],
-});
-L.Marker.prototype.options.icon = iconDefault;
 
 @Component({
   selector: 'app-mapa',

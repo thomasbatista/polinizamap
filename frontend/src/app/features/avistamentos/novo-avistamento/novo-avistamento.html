@@ -1,0 +1,91 @@
+@if (carregandoDropdowns) {
+  <div class="flex items-center justify-center py-16">
+    <p class="text-slate-500">Carregando formulário...</p>
+  </div>
+} @else {
+  <div class="mx-auto max-w-2xl px-4 py-8">
+    <h1 class="mb-6 text-2xl font-semibold text-slate-800">Novo Avistamento</h1>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+      @if (errorMessage) {
+        <p class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-2">
+          {{ errorMessage }}
+        </p>
+      }
+
+      <div class="flex flex-col gap-1">
+        <label for="especie" class="text-sm font-medium text-slate-700">Espécie</label>
+        <select
+          id="especie"
+          formControlName="especieId"
+          class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        >
+          <option value="" disabled>Selecione uma espécie</option>
+          @for (especie of especies; track especie.id) {
+            <option [value]="especie.id">{{ especie.nomePopular }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="regiao" class="text-sm font-medium text-slate-700">Região</label>
+        <select
+          id="regiao"
+          formControlName="regiaoId"
+          class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        >
+          <option value="" disabled>Selecione uma região</option>
+          @for (regiao of regioes; track regiao.id) {
+            <option [value]="regiao.id">{{ regiao.nome }} — {{ regiao.cidade }}/{{ regiao.estado }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="dataHora" class="text-sm font-medium text-slate-700">Data e hora</label>
+        <input
+          id="dataHora"
+          type="datetime-local"
+          [max]="agoraMax"
+          formControlName="dataHora"
+          class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="descricao" class="text-sm font-medium text-slate-700">Observações</label>
+        <textarea
+          id="descricao"
+          rows="3"
+          formControlName="descricao"
+          class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        ></textarea>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <span class="text-sm font-medium text-slate-700">
+          Local do avistamento
+          @if (latitude !== null && longitude !== null) {
+            <span class="font-normal text-slate-500">
+              ({{ latitude.toFixed(5) }}, {{ longitude.toFixed(5) }})
+            </span>
+          }
+        </span>
+        <p class="mb-1 text-xs text-slate-500">Clique no mapa para marcar onde o avistamento ocorreu.</p>
+        <app-location-picker
+          [latitude]="latitude"
+          [longitude]="longitude"
+          (selecionar)="onSelecionarLocal($event)"
+        />
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="enviando"
+        class="mt-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+      >
+        {{ enviando ? 'Registrando...' : 'Registrar avistamento' }}
+      </button>
+    </form>
+  </div>
+}

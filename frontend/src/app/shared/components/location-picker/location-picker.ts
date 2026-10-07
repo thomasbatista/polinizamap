@@ -11,6 +11,9 @@ import {
   ViewChild,
 } from '@angular/core';
 import * as L from 'leaflet';
+import { configureLeafletDefaultIcon } from '../../leaflet-icon.config';
+
+configureLeafletDefaultIcon();
 
 const CENTRO_PADRAO: [number, number] = [-14.235, -51.9253];
 
