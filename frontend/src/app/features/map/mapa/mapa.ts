@@ -1,8 +1,19 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  AfterViewInit,
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
+  inject,
+} from '@angular/core';
 import * as L from 'leaflet';
 import { AvistamentoService } from '../../../core/services/avistamento.service';
-import { AvistamentoResponse, LABEL_STATUS } from '../../../core/models/avistamento.model';
+import {
+  AvistamentoResponse,
+  COR_STATUS,
+  LABEL_STATUS,
+} from '../../../core/models/avistamento.model';
 import { configureLeafletDefaultIcon } from '../../../shared/leaflet-icon.config';
 
 configureLeafletDefaultIcon();
@@ -12,7 +23,7 @@ const CENTRO_PADRAO: [number, number] = [-14.235, -51.9253];
 @Component({
   selector: 'app-mapa',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './mapa.html',
   styleUrl: './mapa.css',
 })
@@ -23,7 +34,11 @@ export class Mapa implements AfterViewInit, OnDestroy {
   private cdr = inject(ChangeDetectorRef);
   private map: L.Map | null = null;
 
+  readonly labelStatus = LABEL_STATUS;
+  readonly corStatus = COR_STATUS;
+
   loading = true;
+  erro = false;
   avistamentos: AvistamentoResponse[] = [];
 
   ngAfterViewInit(): void {
@@ -31,13 +46,14 @@ export class Mapa implements AfterViewInit, OnDestroy {
       next: (dados) => {
         this.avistamentos = dados;
         this.loading = false;
-        this.cdr.detectChanges(); 
+        this.cdr.detectChanges();
         this.initMap();
       },
-      error: (err) => {
-        this.loading = false;
+      error: () => {
         this.avistamentos = [];
-        this.cdr.detectChanges(); 
+        this.loading = false;
+        this.erro = true;
+        this.cdr.detectChanges();
         this.initMap();
       },
     });
@@ -45,6 +61,10 @@ export class Mapa implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  formatarData(dataHora: string): string {
+    return new Date(dataHora).toLocaleString('pt-BR');
   }
 
   private initMap(): void {
@@ -59,22 +79,36 @@ export class Mapa implements AfterViewInit, OnDestroy {
     );
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
 
     this.avistamentos.forEach((avistamento) => {
-      const popupHtml = `
-        <div style="font-size: 0.875rem; display: flex; flex-direction: column; gap: 4px;">
-          <span style="font-weight: 600;">${avistamento.especieNomePopular}</span>
-          <span>${avistamento.regiaoNome} — ${avistamento.regiaoCidade}</span>
-          <span>${new Date(avistamento.dataHora).toLocaleString('pt-BR')}</span>
-          <span style="font-weight: 500;">${LABEL_STATUS[avistamento.status]}</span>
-        </div>
-      `;
-
       L.marker([avistamento.latitude, avistamento.longitude])
         .addTo(this.map!)
-        .bindPopup(popupHtml);
+        .bindPopup(this.criarPopup(avistamento));
     });
+  }
+
+  // textContent trata tudo como texto puro: nada vindo da API vira HTML
+  private criarPopup(avistamento: AvistamentoResponse): HTMLElement {
+    const container = document.createElement('div');
+    container.style.cssText = 'font-size:0.875rem;display:flex;flex-direction:column;gap:4px;';
+
+    const titulo = document.createElement('strong');
+    titulo.textContent = avistamento.especieNomePopular;
+
+    const local = document.createElement('span');
+    local.textContent = `${avistamento.regiaoNome} — ${avistamento.regiaoCidade}`;
+
+    const data = document.createElement('span');
+    data.textContent = this.formatarData(avistamento.dataHora);
+
+    const status = document.createElement('span');
+    status.textContent = LABEL_STATUS[avistamento.status];
+    status.style.fontWeight = '500';
+
+    container.append(titulo, local, data, status);
+    return container;
   }
 }
