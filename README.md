@@ -75,25 +75,11 @@ Acesse `http://localhost:4200`.
 
 Criadas automaticamente por migration (Flyway), com a mesma senha:
 
-| E-mail | Senha | Role |
+| Email | Senha | Role |
 |---|---|---|
 | visitante@polinizamap.com | polinizamap123 | CIDADAO |
 | pesquisador.demo@polinizamap.com | polinizamap123 | PESQUISADOR |
 | admin.demo@polinizamap.com | polinizamap123 | ADMIN |
-
-Para ver a tela de validação, entre com o pesquisador ou o admin. Contas criadas pela tela de cadastro sempre recebem o papel CIDADAO.
-
-## Estrutura do projeto
-
-```
-src/app/
-├── core/          # guards, interceptors, models e services
-├── shared/        # navbar, location-picker e configuração dos ícones do Leaflet
-└── features/
-    ├── auth/          # login e register
-    ├── map/           # mapa e lista de avistamentos
-    └── avistamentos/  # novo-avistamento e validacao
-```
 
 ## Build e testes
 
