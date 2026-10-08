@@ -91,14 +91,23 @@ export class AuthService {
 
   private restoreSession(): void {
     const token = localStorage.getItem('token');
+    if (!token) return;
 
-    if (token) {
-      const user = this.decodeToken(token);
-      if (user) {
-        this.authState.next({ user, token, isAuthenticated: true });
-      } else {
-        this.logout();
-      }
+    const user = this.isTokenExpired(token) ? null : this.decodeToken(token);
+    if (user) {
+      this.authState.next({ user, token, isAuthenticated: true });
+    } else {
+      this.logout();
+    }
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payloadBase64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const { exp } = JSON.parse(atob(payloadBase64));
+      return typeof exp !== 'number' || exp * 1000 <= Date.now();
+    } catch {
+      return true;
     }
   }
 }
