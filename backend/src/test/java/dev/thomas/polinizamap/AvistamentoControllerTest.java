@@ -42,6 +42,47 @@ class AvistamentoControllerTest extends BaseIntegrationTest {
         regiaoId = regiao.getId();
     }
 
+    // ---------- helpers ----------
+
+    private String corpo(String descricao) {
+        return """
+                {
+                    "especieId": %d,
+                    "regiaoId": %d,
+                    "latitude": -23.5505,
+                    "longitude": -46.6333,
+                    "descricao": "%s",
+                    "dataHora": "2026-06-01T10:00:00"
+                }
+                """.formatted(especieId, regiaoId, descricao);
+    }
+
+    private Long registrarComoCidadao() throws Exception {
+        String response = mockMvc.perform(post("/avistamentos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenCidadao)
+                        .content(corpo("Vista no jardim")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+
+        return objectMapper.readTree(response).get("id").asLong();
+    }
+
+    private void validarComoPesquisador(Long id, String status) throws Exception {
+        mockMvc.perform(patch("/avistamentos/" + id + "/validar")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenPesquisador)
+                        .content("""
+                                {
+                                    "status": "%s",
+                                    "notaValidacao": "Analisado"
+                                }
+                                """.formatted(status)))
+                .andExpect(status().isOk());
+    }
+
+    // ---------- registrar e validar ----------
+
     @Test
     void cidadaoDeveRegistrarAvistamento() throws Exception {
         mockMvc.perform(post("/avistamentos")
@@ -106,5 +147,97 @@ class AvistamentoControllerTest extends BaseIntegrationTest {
                                 }
                                 """))
                 .andExpect(status().isForbidden());
+    }
+
+    // ---------- editar ----------
+
+    @Test
+    void autorDeveEditarAvistamentoPendente() throws Exception {
+        Long id = registrarComoCidadao();
+
+        mockMvc.perform(put("/avistamentos/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenCidadao)
+                        .content(corpo("Descrição editada")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.descricao").value("Descrição editada"))
+                .andExpect(jsonPath("$.status").value("PENDENTE"));
+    }
+
+    @Test
+    void naoAutorNaoDeveEditarAvistamento() throws Exception {
+        Long id = registrarComoCidadao();
+
+        // o pesquisador não é o autor do avistamento
+        mockMvc.perform(put("/avistamentos/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenPesquisador)
+                        .content(corpo("Tentativa indevida")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void autorNaoDeveEditarAvistamentoJaValidado() throws Exception {
+        Long id = registrarComoCidadao();
+        validarComoPesquisador(id, "APROVADO");
+
+        mockMvc.perform(put("/avistamentos/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenCidadao)
+                        .content(corpo("Alterando depois de aprovado")))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void editarAvistamentoInexistenteDeveRetornarNaoEncontrado() throws Exception {
+        mockMvc.perform(put("/avistamentos/999999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + tokenCidadao)
+                        .content(corpo("Não existe")))
+                .andExpect(status().isNotFound());
+    }
+
+    // ---------- excluir ----------
+
+    @Test
+    void autorDeveExcluirAvistamentoPendente() throws Exception {
+        Long id = registrarComoCidadao();
+
+        mockMvc.perform(delete("/avistamentos/" + id)
+                        .header("Authorization", "Bearer " + tokenCidadao))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/avistamentos/" + id)
+                        .header("Authorization", "Bearer " + tokenCidadao))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void autorNaoDeveExcluirAvistamentoJaValidado() throws Exception {
+        Long id = registrarComoCidadao();
+        validarComoPesquisador(id, "REJEITADO");
+
+        mockMvc.perform(delete("/avistamentos/" + id)
+                        .header("Authorization", "Bearer " + tokenCidadao))
+                .andExpect(status().is4xxClientError());
+    }
+
+    @Test
+    void naoAutorNaoDeveExcluirAvistamento() throws Exception {
+        Long id = registrarComoCidadao();
+
+        mockMvc.perform(delete("/avistamentos/" + id)
+                        .header("Authorization", "Bearer " + tokenPesquisador))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminDeveExcluirQualquerAvistamento() throws Exception {
+        Long id = registrarComoCidadao();
+        validarComoPesquisador(id, "APROVADO");
+
+        mockMvc.perform(delete("/avistamentos/" + id)
+                        .header("Authorization", "Bearer " + tokenAdmin))
+                .andExpect(status().isNoContent());
     }
 }
