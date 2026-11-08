@@ -5,6 +5,7 @@ import dev.thomas.polinizamap.dto.response.EspecieResponse;
 import dev.thomas.polinizamap.entity.Especie;
 import dev.thomas.polinizamap.exception.BusinessException;
 import dev.thomas.polinizamap.exception.NotFoundException;
+import dev.thomas.polinizamap.repository.AvistamentoRepository;
 import dev.thomas.polinizamap.repository.EspecieRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.List;
 public class EspecieService {
 
     private final EspecieRepository especieRepository;
+    private final AvistamentoRepository avistamentoRepository;
 
     public EspecieResponse criar(EspecieRequest request) {
         if (especieRepository.existsByNomeCientifico(request.nomeCientifico())) {
@@ -63,6 +65,9 @@ public class EspecieService {
     public void deletar(Long id) {
         if (!especieRepository.existsById(id)) {
             throw new NotFoundException("Espécie não encontrada");
+        }
+        if (avistamentoRepository.existsByEspecieId(id)) {
+            throw new BusinessException("Não é possível excluir: existem avistamentos registrados para esta espécie");
         }
         especieRepository.deleteById(id);
     }

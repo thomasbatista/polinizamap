@@ -5,6 +5,7 @@ import dev.thomas.polinizamap.dto.response.RegiaoResponse;
 import dev.thomas.polinizamap.entity.Regiao;
 import dev.thomas.polinizamap.exception.BusinessException;
 import dev.thomas.polinizamap.exception.NotFoundException;
+import dev.thomas.polinizamap.repository.AvistamentoRepository;
 import dev.thomas.polinizamap.repository.RegiaoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,6 +17,7 @@ import java.util.List;
 public class RegiaoService {
 
     private final RegiaoRepository regiaoRepository;
+    private final AvistamentoRepository avistamentoRepository;
 
     public RegiaoResponse criar(RegiaoRequest request) {
         if (regiaoRepository.existsByNomeAndCidade(request.nome(), request.cidade())) {
@@ -63,6 +65,9 @@ public class RegiaoService {
     public void deletar(Long id) {
         if (!regiaoRepository.existsById(id)) {
             throw new NotFoundException("Região não encontrada");
+        }
+        if (avistamentoRepository.existsByRegiaoId(id)) {
+            throw new BusinessException("Não é possível excluir: existem avistamentos registrados nesta região");
         }
         regiaoRepository.deleteById(id);
     }
