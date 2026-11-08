@@ -16,7 +16,10 @@ public record AvistamentoResponse(
         String descricao,
         LocalDateTime dataHora,
         StatusAvistamento status,
-        String notaValidacao
+        String notaValidacao,
+        String usuarioEmail,
+        Long especieId,
+        Long regiaoId
 ) {
     public static AvistamentoResponse from(Avistamento a) {
         return new AvistamentoResponse(
@@ -30,7 +33,10 @@ public record AvistamentoResponse(
                 a.getDescricao(),
                 a.getDataHora(),
                 a.getStatus(),
-                a.getNotaValidacao()
+                a.getNotaValidacao(),
+                a.getUsuario().getEmail(),
+                a.getEspecie().getId(),
+                a.getRegiao().getId()
         );
     }
 }
