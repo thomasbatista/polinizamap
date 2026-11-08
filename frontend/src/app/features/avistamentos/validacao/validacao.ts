@@ -29,7 +29,7 @@ export class Validacao {
 
   recarregar(): void {
     this.loading = true;
-    this.avistamentoService.listar('PENDENTE').subscribe({
+    this.avistamentoService.listar({ status: 'PENDENTE' }).subscribe({
       next: (dados) => {
         this.avistamentos = dados;
         this.loading = false;

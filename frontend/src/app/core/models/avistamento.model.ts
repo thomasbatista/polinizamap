@@ -43,3 +43,9 @@ export interface ValidacaoRequest {
   status: StatusAvistamento;
   notaValidacao?: string | null;
 }
+
+export interface FiltroAvistamento {
+  especieId?: number;
+  regiaoId?: number;
+  status?: StatusAvistamento;
+}

@@ -2,19 +2,29 @@ import {
   AfterViewInit,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   ElementRef,
   OnDestroy,
   ViewChild,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, forkJoin, of, startWith, switchMap, tap } from 'rxjs';
 import * as L from 'leaflet';
 import { AuthService } from '../../../core/services/auth.service';
 import { AvistamentoService } from '../../../core/services/avistamento.service';
+import { EspecieService } from '../../../core/services/especie.service';
+import { RegiaoService } from '../../../core/services/regiao.service';
+import { EspecieResponse } from '../../../core/models/especie.model';
+import { RegiaoResponse } from '../../../core/models/regiao.model';
 import {
   AvistamentoResponse,
   COR_STATUS,
+  FiltroAvistamento,
   LABEL_STATUS,
+  StatusAvistamento,
 } from '../../../core/models/avistamento.model';
 import { configureLeafletDefaultIcon } from '../../../shared/leaflet-icon.config';
 
@@ -25,47 +35,92 @@ const CENTRO_PADRAO: [number, number] = [-14.235, -51.9253];
 @Component({
   selector: 'app-mapa',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, ReactiveFormsModule],
   templateUrl: './mapa.html',
   styleUrl: './mapa.css',
 })
 export class Mapa implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
 
+  private fb = inject(FormBuilder);
   private avistamentoService = inject(AvistamentoService);
+  private especieService = inject(EspecieService);
+  private regiaoService = inject(RegiaoService);
   private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
   private map: L.Map | null = null;
   private marcadores = L.layerGroup();
 
   readonly labelStatus = LABEL_STATUS;
   readonly corStatus = COR_STATUS;
+  readonly statusOpcoes = Object.keys(LABEL_STATUS) as StatusAvistamento[];
+
+  especies: EspecieResponse[] = [];
+  regioes: RegiaoResponse[] = [];
 
   loading = true;
   erro = false;
   erroAcao = '';
   avistamentos: AvistamentoResponse[] = [];
 
+  filtros = this.fb.group({
+    especieId: [''],
+    regiaoId: [''],
+    status: [''],
+  });
+
   ngAfterViewInit(): void {
-    this.avistamentoService.listar().subscribe({
-      next: (dados) => {
+    this.initMap();
+
+    forkJoin({
+      especies: this.especieService.listar(),
+      regioes: this.regiaoService.listar(),
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ especies, regioes }) => {
+          this.especies = especies;
+          this.regioes = regioes;
+          this.cdr.detectChanges();
+        },
+        // se falhar, os filtros ficam só com "Todas"
+        error: () => {},
+      });
+
+    this.filtros.valueChanges
+      .pipe(
+        startWith(null),
+        tap(() => {
+          this.loading = true;
+          this.erro = false;
+          this.erroAcao = '';
+        }),
+        switchMap(() =>
+          this.avistamentoService.listar(this.filtroAtual()).pipe(
+            catchError(() => {
+              this.erro = true;
+              return of([] as AvistamentoResponse[]);
+            })
+          )
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((dados) => {
         this.avistamentos = dados;
         this.loading = false;
+        this.renderMarcadores();
+        this.ajustarVisao();
         this.cdr.detectChanges();
-        this.initMap();
-      },
-      error: () => {
-        this.avistamentos = [];
-        this.loading = false;
-        this.erro = true;
-        this.cdr.detectChanges();
-        this.initMap();
-      },
-    });
+      });
   }
 
   ngOnDestroy(): void {
     this.map?.remove();
+  }
+
+  limparFiltros(): void {
+    this.filtros.reset({ especieId: '', regiaoId: '', status: '' });
   }
 
   formatarData(dataHora: string): string {
@@ -98,16 +153,17 @@ export class Mapa implements AfterViewInit, OnDestroy {
     });
   }
 
-  private initMap(): void {
-    const centro: [number, number] =
-      this.avistamentos.length > 0
-        ? [this.avistamentos[0].latitude, this.avistamentos[0].longitude]
-        : CENTRO_PADRAO;
+  private filtroAtual(): FiltroAvistamento {
+    const { especieId, regiaoId, status } = this.filtros.getRawValue();
+    return {
+      especieId: especieId ? Number(especieId) : undefined,
+      regiaoId: regiaoId ? Number(regiaoId) : undefined,
+      status: status ? (status as StatusAvistamento) : undefined,
+    };
+  }
 
-    this.map = L.map(this.mapContainer.nativeElement).setView(
-      centro,
-      this.avistamentos.length > 0 ? 6 : 4
-    );
+  private initMap(): void {
+    this.map = L.map(this.mapContainer.nativeElement).setView(CENTRO_PADRAO, 4);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution:
@@ -115,7 +171,6 @@ export class Mapa implements AfterViewInit, OnDestroy {
     }).addTo(this.map);
 
     this.marcadores.addTo(this.map);
-    this.renderMarcadores();
   }
 
   private renderMarcadores(): void {
@@ -125,6 +180,20 @@ export class Mapa implements AfterViewInit, OnDestroy {
         .bindPopup(this.criarPopup(avistamento))
         .addTo(this.marcadores);
     });
+  }
+
+  private ajustarVisao(): void {
+    if (!this.map) return;
+
+    if (this.avistamentos.length === 0) {
+      this.map.setView(CENTRO_PADRAO, 4);
+      return;
+    }
+
+    const bounds = L.latLngBounds(
+      this.avistamentos.map((a) => [a.latitude, a.longitude] as L.LatLngTuple)
+    );
+    this.map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
   }
 
   // textContent trata tudo como texto puro: nada vindo da API vira HTML

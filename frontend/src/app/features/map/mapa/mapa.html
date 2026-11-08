@@ -1,24 +1,88 @@
-<div class="relative h-[calc(100vh-64px)] w-full">
-  @if (loading) {
-    <div class="absolute inset-0 z-[1000] flex items-center justify-center bg-white/80">
-      <p class="text-gray-500">Carregando avistamentos...</p>
+<div class="flex h-[calc(100vh-64px)] w-full flex-col">
+  <form
+    [formGroup]="filtros"
+    role="search"
+    aria-label="Filtrar avistamentos"
+    class="flex flex-wrap items-end gap-3 border-b border-slate-200 bg-white px-4 py-3"
+  >
+    <div class="flex flex-col gap-1">
+      <label for="filtro-especie" class="text-xs font-medium text-slate-600">Espécie</label>
+      <select
+        id="filtro-especie"
+        formControlName="especieId"
+        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      >
+        <option value="">Todas</option>
+        @for (especie of especies; track especie.id) {
+          <option [value]="especie.id">{{ especie.nomePopular }}</option>
+        }
+      </select>
     </div>
-  }
-  @if (erro) {
-    <div
-      role="alert"
-      class="absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 shadow"
+
+    <div class="flex flex-col gap-1">
+      <label for="filtro-regiao" class="text-xs font-medium text-slate-600">Região</label>
+      <select
+        id="filtro-regiao"
+        formControlName="regiaoId"
+        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      >
+        <option value="">Todas</option>
+        @for (regiao of regioes; track regiao.id) {
+          <option [value]="regiao.id">{{ regiao.nome }} — {{ regiao.cidade }}/{{ regiao.estado }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="filtro-status" class="text-xs font-medium text-slate-600">Status</label>
+      <select
+        id="filtro-status"
+        formControlName="status"
+        class="rounded-md border border-slate-300 px-3 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      >
+        <option value="">Todos</option>
+        @for (status of statusOpcoes; track status) {
+          <option [value]="status">{{ labelStatus[status] }}</option>
+        }
+      </select>
+    </div>
+
+    <button
+      type="button"
+      (click)="limparFiltros()"
+      class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
     >
-      Não foi possível carregar os avistamentos. Tente recarregar a página.
-    </div>
-  }
-  <div #mapContainer role="region" aria-label="Mapa de avistamentos" class="h-full w-full"></div>
+      Limpar filtros
+    </button>
+  </form>
+
+  <div class="relative min-h-[300px] flex-1">
+    @if (loading) {
+      <div class="absolute inset-0 z-[1000] flex items-center justify-center bg-white/80">
+        <p class="text-gray-500">Carregando avistamentos...</p>
+      </div>
+    }
+    @if (erro) {
+      <div
+        role="alert"
+        class="absolute left-1/2 top-4 z-[1000] -translate-x-1/2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700 shadow"
+      >
+        Não foi possível carregar os avistamentos. Tente novamente.
+      </div>
+    }
+    <div #mapContainer role="region" aria-label="Mapa de avistamentos" class="h-full w-full"></div>
+  </div>
 </div>
 
 <section aria-labelledby="titulo-lista" class="mx-auto max-w-3xl px-4 py-8">
-  <h2 id="titulo-lista" class="mb-4 text-xl font-semibold text-slate-800">
+  <h2 id="titulo-lista" class="mb-1 text-xl font-semibold text-slate-800">
     Lista de avistamentos
   </h2>
+  <p aria-live="polite" class="mb-4 text-sm text-slate-500">
+    @if (!loading) {
+      {{ avistamentos.length }} avistamento(s) encontrado(s)
+    }
+  </p>
 
   @if (erroAcao) {
     <p role="alert" class="mb-3 text-sm text-red-600">{{ erroAcao }}</p>
