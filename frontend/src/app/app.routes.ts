@@ -38,5 +38,9 @@ export const routes: Routes = [
   path: 'validacao',
   canActivate: [authGuard, researcherGuard],
   loadComponent: () => import('./features/avistamentos/validacao/validacao').then(m => m.Validacao)
+  },
+  {
+  path: '**',
+  loadComponent: () => import('./features/not-found/not-found').then(m => m.NotFound)
   }
 ];
