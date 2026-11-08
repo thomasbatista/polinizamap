@@ -1,1 +1,140 @@
-<p>especies-admin works!</p>
+<div class="mx-auto max-w-3xl px-4 py-8">
+  <h1 class="mb-6 text-2xl font-semibold text-slate-800">Gerenciar espécies</h1>
+
+  @if (mensagemSucesso) {
+    <p role="status" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-sm text-emerald-700">
+      {{ mensagemSucesso }}
+    </p>
+  }
+  @if (mensagemErro) {
+    <p role="alert" class="mb-4 rounded-lg border border-red-200 bg-red-50 p-2 text-sm text-red-600">
+      {{ mensagemErro }}
+    </p>
+  }
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="salvar()"
+    novalidate
+    class="mb-8 flex flex-col gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
+  >
+    <h2 class="text-lg font-semibold text-slate-800">
+      {{ editandoId !== null ? 'Editar espécie' : 'Nova espécie' }}
+    </h2>
+
+    <div class="flex flex-col gap-1">
+      <label for="nomePopular" class="text-sm font-medium text-slate-700">Nome popular</label>
+      <input
+        id="nomePopular"
+        type="text"
+        formControlName="nomePopular"
+        class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      />
+      @if (form.controls.nomePopular.touched && form.controls.nomePopular.invalid) {
+        <p class="text-sm text-red-500">Informe o nome popular.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="nomeCientifico" class="text-sm font-medium text-slate-700">Nome científico</label>
+      <input
+        id="nomeCientifico"
+        type="text"
+        formControlName="nomeCientifico"
+        class="rounded-md border border-slate-300 px-3 py-2 text-sm italic focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      />
+      @if (form.controls.nomeCientifico.touched && form.controls.nomeCientifico.invalid) {
+        <p class="text-sm text-red-500">Informe o nome científico.</p>
+      }
+    </div>
+
+    <div class="flex flex-col gap-1">
+      <label for="statusConservacao" class="text-sm font-medium text-slate-700">Status de conservação</label>
+      <select
+        id="statusConservacao"
+        formControlName="statusConservacao"
+        class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      >
+        <option value="" disabled>Selecione um status</option>
+        @for (status of statusOpcoes; track status) {
+          <option [value]="status">{{ labelConservacao[status] }}</option>
+        }
+      </select>
+      @if (form.controls.statusConservacao.touched && form.controls.statusConservacao.invalid) {
+        <p class="text-sm text-red-500">Selecione o status de conservação.</p>
+      }
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        type="submit"
+        [disabled]="enviando"
+        class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+      >
+        {{ enviando ? 'Salvando...' : (editandoId !== null ? 'Salvar alterações' : 'Cadastrar espécie') }}
+      </button>
+      @if (editandoId !== null) {
+        <button
+          type="button"
+          (click)="cancelar()"
+          class="text-sm font-medium text-slate-600 hover:underline"
+        >
+          Cancelar edição
+        </button>
+      }
+    </div>
+  </form>
+
+  <h2 class="mb-3 text-lg font-semibold text-slate-800">Espécies cadastradas</h2>
+
+  @if (loading) {
+    <p class="text-sm text-slate-500">Carregando espécies...</p>
+  } @else if (erroLista) {
+    <p role="alert" class="text-sm text-red-600">Não foi possível carregar as espécies.</p>
+  } @else if (especies.length === 0) {
+    <p class="text-sm text-slate-500">Nenhuma espécie cadastrada.</p>
+  } @else {
+    <div class="overflow-x-auto rounded-lg border border-slate-200 bg-white shadow-sm">
+      <table class="w-full text-left text-sm">
+        <caption class="sr-only">Lista de espécies cadastradas</caption>
+        <thead class="bg-slate-50 text-slate-600">
+          <tr>
+            <th scope="col" class="px-4 py-2 font-medium">Nome popular</th>
+            <th scope="col" class="px-4 py-2 font-medium">Nome científico</th>
+            <th scope="col" class="px-4 py-2 font-medium">Conservação</th>
+            <th scope="col" class="px-4 py-2"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (especie of especies; track especie.id) {
+            <tr class="border-t border-slate-100">
+              <td class="px-4 py-2 text-slate-800">{{ especie.nomePopular }}</td>
+              <td class="px-4 py-2 italic text-slate-600">{{ especie.nomeCientifico }}</td>
+              <td class="px-4 py-2 text-slate-600">{{ labelConservacao[especie.statusConservacao] }}</td>
+              <td class="px-4 py-2">
+                <div class="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    (click)="editar(especie)"
+                    [attr.aria-label]="'Editar espécie ' + especie.nomePopular"
+                    class="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-600 hover:bg-slate-100"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    (click)="excluir(especie)"
+                    [attr.aria-label]="'Excluir espécie ' + especie.nomePopular"
+                    class="rounded-md bg-red-50 px-3 py-1.5 font-medium text-red-600 hover:bg-red-100"
+                  >
+                    Excluir
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
