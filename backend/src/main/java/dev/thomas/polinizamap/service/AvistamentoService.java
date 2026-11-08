@@ -106,6 +106,58 @@ public class AvistamentoService {
         return AvistamentoResponse.from(avistamentoRepository.save(avistamento));
     }
 
+        public AvistamentoResponse atualizar(Long id, AvistamentoRequest request) {
+        Usuario usuario = getUsuarioAutenticado();
+        Avistamento avistamento = buscarEntidade(id);
+
+        exigirAutor(avistamento, usuario);
+        exigirPendente(avistamento, "editados");
+
+        Especie especie = especieRepository.findById(request.especieId())
+                .orElseThrow(() -> new NotFoundException("Espécie não encontrada"));
+
+        Regiao regiao = regiaoRepository.findById(request.regiaoId())
+                .orElseThrow(() -> new NotFoundException("Região não encontrada"));
+
+        avistamento.setEspecie(especie);
+        avistamento.setRegiao(regiao);
+        avistamento.setLatitude(request.latitude());
+        avistamento.setLongitude(request.longitude());
+        avistamento.setDescricao(request.descricao());
+        avistamento.setDataHora(request.dataHora());
+
+        return AvistamentoResponse.from(avistamentoRepository.save(avistamento));
+    }
+
+    public void excluir(Long id) {
+        Usuario usuario = getUsuarioAutenticado();
+        Avistamento avistamento = buscarEntidade(id);
+
+        if (usuario.getRole() != Role.ADMIN) {
+            exigirAutor(avistamento, usuario);
+            exigirPendente(avistamento, "excluídos");
+        }
+
+        avistamentoRepository.delete(avistamento);
+    }
+
+    private Avistamento buscarEntidade(Long id) {
+        return avistamentoRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Avistamento não encontrado"));
+    }
+
+    private void exigirAutor(Avistamento avistamento, Usuario usuario) {
+        if (!avistamento.getUsuario().getId().equals(usuario.getId())) {
+            throw new ForbiddenException("Apenas o autor pode alterar este avistamento");
+        }
+    }
+
+    private void exigirPendente(Avistamento avistamento, String acao) {
+        if (avistamento.getStatus() != StatusAvistamento.PENDENTE) {
+            throw new BusinessException("Apenas avistamentos pendentes podem ser " + acao);
+        }
+    }
+
     private Usuario getUsuarioAutenticado() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication().getName();

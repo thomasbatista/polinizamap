@@ -45,6 +45,18 @@ public class AvistamentoController {
         return ResponseEntity.ok(avistamentoService.buscarPorId(id));
     }
 
+    @PutMapping("/{id}")
+    public ResponseEntity<AvistamentoResponse> atualizar(@PathVariable Long id,
+                                                         @RequestBody @Valid AvistamentoRequest request) {
+        return ResponseEntity.ok(avistamentoService.atualizar(id, request));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> excluir(@PathVariable Long id) {
+        avistamentoService.excluir(id);
+        return ResponseEntity.noContent().build();
+    }
+
     @PatchMapping("/{id}/validar")
     @PreAuthorize("hasAnyRole('PESQUISADOR', 'ADMIN')")
     public ResponseEntity<AvistamentoResponse> validar(@PathVariable Long id,
