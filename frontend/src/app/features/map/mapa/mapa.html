@@ -20,6 +20,10 @@
     Lista de avistamentos
   </h2>
 
+  @if (erroAcao) {
+    <p role="alert" class="mb-3 text-sm text-red-600">{{ erroAcao }}</p>
+  }
+
   @if (!loading && avistamentos.length === 0) {
     <p class="text-sm text-slate-500">Nenhum avistamento para exibir.</p>
   }
@@ -37,6 +41,30 @@
         <p class="text-sm font-medium" [class]="corStatus[avistamento.status]">
           Status: {{ labelStatus[avistamento.status] }}
         </p>
+
+        @if (podeEditar(avistamento) || podeExcluir(avistamento)) {
+          <div class="mt-3 flex gap-2">
+            @if (podeEditar(avistamento)) {
+              <a
+                [routerLink]="['/avistamentos', avistamento.id, 'editar']"
+                [attr.aria-label]="'Editar avistamento de ' + avistamento.especieNomePopular"
+                class="rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                Editar
+              </a>
+            }
+            @if (podeExcluir(avistamento)) {
+              <button
+                type="button"
+                (click)="excluir(avistamento)"
+                [attr.aria-label]="'Excluir avistamento de ' + avistamento.especieNomePopular"
+                class="rounded-md bg-red-50 px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-100"
+              >
+                Excluir
+              </button>
+            }
+          </div>
+        }
       </li>
     }
   </ul>

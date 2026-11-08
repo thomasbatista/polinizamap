@@ -30,6 +30,11 @@ export const routes: Routes = [
   loadComponent: () => import('./features/avistamentos/novo-avistamento/novo-avistamento').then(m => m.NovoAvistamento)
   },
   {
+  path: 'avistamentos/:id/editar',
+  canActivate: [authGuard],
+  loadComponent: () => import('./features/avistamentos/novo-avistamento/novo-avistamento').then(m => m.NovoAvistamento)
+  },
+  {
   path: 'validacao',
   canActivate: [authGuard, researcherGuard],
   loadComponent: () => import('./features/avistamentos/validacao/validacao').then(m => m.Validacao)

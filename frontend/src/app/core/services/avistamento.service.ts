@@ -30,4 +30,16 @@ export class AvistamentoService {
   validar(id: number, request: ValidacaoRequest): Observable<AvistamentoResponse> {
     return this.http.patch<AvistamentoResponse>(`${this.apiUrl}/avistamentos/${id}/validar`, request);
   }
+
+  buscarPorId(id: number): Observable<AvistamentoResponse> {
+    return this.http.get<AvistamentoResponse>(`${this.apiUrl}/avistamentos/${id}`);
+  }
+
+  atualizar(id: number, request: AvistamentoRequest): Observable<AvistamentoResponse> {
+    return this.http.put<AvistamentoResponse>(`${this.apiUrl}/avistamentos/${id}`, request);
+  }
+
+  excluir(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/avistamentos/${id}`);
+  }
 }

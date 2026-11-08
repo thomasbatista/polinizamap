@@ -7,7 +7,9 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import * as L from 'leaflet';
+import { AuthService } from '../../../core/services/auth.service';
 import { AvistamentoService } from '../../../core/services/avistamento.service';
 import {
   AvistamentoResponse,
@@ -23,7 +25,7 @@ const CENTRO_PADRAO: [number, number] = [-14.235, -51.9253];
 @Component({
   selector: 'app-mapa',
   standalone: true,
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './mapa.html',
   styleUrl: './mapa.css',
 })
@@ -31,14 +33,17 @@ export class Mapa implements AfterViewInit, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLDivElement>;
 
   private avistamentoService = inject(AvistamentoService);
+  private authService = inject(AuthService);
   private cdr = inject(ChangeDetectorRef);
   private map: L.Map | null = null;
+  private marcadores = L.layerGroup();
 
   readonly labelStatus = LABEL_STATUS;
   readonly corStatus = COR_STATUS;
 
   loading = true;
   erro = false;
+  erroAcao = '';
   avistamentos: AvistamentoResponse[] = [];
 
   ngAfterViewInit(): void {
@@ -67,6 +72,32 @@ export class Mapa implements AfterViewInit, OnDestroy {
     return new Date(dataHora).toLocaleString('pt-BR');
   }
 
+  podeEditar(avistamento: AvistamentoResponse): boolean {
+    const ehAutor = avistamento.usuarioEmail === this.authService.getUser()?.email;
+    return ehAutor && avistamento.status === 'PENDENTE';
+  }
+
+  podeExcluir(avistamento: AvistamentoResponse): boolean {
+    return this.authService.hasRole('ADMIN') || this.podeEditar(avistamento);
+  }
+
+  excluir(avistamento: AvistamentoResponse): void {
+    if (!confirm(`Excluir o avistamento de "${avistamento.especieNomePopular}"?`)) return;
+
+    this.erroAcao = '';
+    this.avistamentoService.excluir(avistamento.id).subscribe({
+      next: () => {
+        this.avistamentos = this.avistamentos.filter((a) => a.id !== avistamento.id);
+        this.renderMarcadores();
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.erroAcao = 'Não foi possível excluir o avistamento.';
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
   private initMap(): void {
     const centro: [number, number] =
       this.avistamentos.length > 0
@@ -83,10 +114,16 @@ export class Mapa implements AfterViewInit, OnDestroy {
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
 
+    this.marcadores.addTo(this.map);
+    this.renderMarcadores();
+  }
+
+  private renderMarcadores(): void {
+    this.marcadores.clearLayers();
     this.avistamentos.forEach((avistamento) => {
       L.marker([avistamento.latitude, avistamento.longitude])
-        .addTo(this.map!)
-        .bindPopup(this.criarPopup(avistamento));
+        .bindPopup(this.criarPopup(avistamento))
+        .addTo(this.marcadores);
     });
   }
 

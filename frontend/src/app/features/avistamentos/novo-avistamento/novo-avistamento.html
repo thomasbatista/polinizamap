@@ -4,11 +4,13 @@
   </div>
 } @else {
   <div class="mx-auto max-w-2xl px-4 py-8">
-    <h1 class="mb-6 text-2xl font-semibold text-slate-800">Novo Avistamento</h1>
+    <h1 class="mb-6 text-2xl font-semibold text-slate-800">
+      {{ editandoId !== null ? 'Editar Avistamento' : 'Novo Avistamento' }}
+    </h1>
 
-    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="flex flex-col gap-4" novalidate>
       @if (errorMessage) {
-        <p class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-2">
+        <p role="alert" class="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-2">
           {{ errorMessage }}
         </p>
       }
@@ -25,6 +27,9 @@
             <option [value]="especie.id">{{ especie.nomePopular }}</option>
           }
         </select>
+        @if (form.controls.especieId.touched && form.controls.especieId.hasError('required')) {
+          <p class="text-red-500 text-sm">Selecione uma espécie.</p>
+        }
       </div>
 
       <div class="flex flex-col gap-1">
@@ -39,6 +44,9 @@
             <option [value]="regiao.id">{{ regiao.nome }} — {{ regiao.cidade }}/{{ regiao.estado }}</option>
           }
         </select>
+        @if (form.controls.regiaoId.touched && form.controls.regiaoId.hasError('required')) {
+          <p class="text-red-500 text-sm">Selecione uma região.</p>
+        }
       </div>
 
       <div class="flex flex-col gap-1">
@@ -50,6 +58,15 @@
           formControlName="dataHora"
           class="rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         />
+        @if (form.controls.dataHora.touched && form.controls.dataHora.invalid) {
+          <p class="text-red-500 text-sm">
+            @if (form.controls.dataHora.hasError('required')) {
+              Informe a data e a hora do avistamento.
+            } @else if (form.controls.dataHora.hasError('dataFutura')) {
+              A data não pode estar no futuro.
+            }
+          </p>
+        }
       </div>
 
       <div class="flex flex-col gap-1">
@@ -77,15 +94,23 @@
           [longitude]="longitude"
           (selecionar)="onSelecionarLocal($event)"
         />
+        @if (tentouEnviar && (latitude === null || longitude === null)) {
+          <p class="text-red-500 text-sm">Clique no mapa para marcar o local do avistamento.</p>
+        }
       </div>
 
-      <button
-        type="submit"
-        [disabled]="enviando"
-        class="mt-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
-      >
-        {{ enviando ? 'Registrando...' : 'Registrar avistamento' }}
-      </button>
+      <div class="mt-2 flex items-center gap-3">
+        <button
+          type="submit"
+          [disabled]="enviando"
+          class="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-60"
+        >
+          {{ enviando ? 'Salvando...' : (editandoId !== null ? 'Salvar alterações' : 'Registrar avistamento') }}
+        </button>
+        @if (editandoId !== null) {
+          <a routerLink="/mapa" class="text-sm font-medium text-slate-600 hover:underline">Cancelar</a>
+        }
+      </div>
     </form>
   </div>
 }

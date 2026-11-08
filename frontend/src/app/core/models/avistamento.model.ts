@@ -34,6 +34,9 @@ export interface AvistamentoResponse {
   dataHora: string;
   status: StatusAvistamento;
   notaValidacao: string | null;
+  usuarioEmail: string;
+  especieId: number;
+  regiaoId: number;
 }
 
 export interface ValidacaoRequest {
