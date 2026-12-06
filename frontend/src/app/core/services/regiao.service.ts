@@ -2,11 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { RegiaoRequest, RegiaoResponse } from '../models/regiao.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class RegiaoService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080';
+  private apiUrl = environment.apiUrl;
 
   listar(): Observable<RegiaoResponse[]> {
     return this.http.get<RegiaoResponse[]>(`${this.apiUrl}/regioes`);

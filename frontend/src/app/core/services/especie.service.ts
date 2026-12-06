@@ -2,11 +2,12 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { EspecieRequest, EspecieResponse } from '../models/especie.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class EspecieService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080';
+  private apiUrl = environment.apiUrl;
 
   listar(): Observable<EspecieResponse[]> {
     return this.http.get<EspecieResponse[]>(`${this.apiUrl}/especies`);

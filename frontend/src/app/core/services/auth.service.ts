@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { LoginRequest, LoginResponse, RegisterRequest, User, AuthState } from '../models/auth.model';
+import { environment } from '../../../environments/environment';
 
 interface JwtPayload {
   sub: string;
@@ -15,7 +16,7 @@ interface JwtPayload {
 })
 export class AuthService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080';
+  private apiUrl = environment.apiUrl;
 
   private authState = new BehaviorSubject<AuthState>({
     user: null,

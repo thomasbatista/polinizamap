@@ -7,13 +7,14 @@ import {
   FiltroAvistamento,
   ValidacaoRequest,
 } from '../models/avistamento.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AvistamentoService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080';
+  private apiUrl = environment.apiUrl;
 
   listar(filtro: FiltroAvistamento = {}): Observable<AvistamentoResponse[]> {
     let params = new HttpParams();
