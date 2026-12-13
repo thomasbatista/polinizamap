@@ -1,88 +1,138 @@
-# PolinizaMap — Frontend Angular
+# PolinizaMap
 
-Frontend Angular do PolinizaMap, plataforma colaborativa de monitoramento de fauna polinizadora. Cidadãos registram avistamentos de animais polinizadores (abelhas, borboletas, beija-flores), pesquisadores e administradores validam os dados, e administradores mantêm o cadastro de espécies e regiões.
+**PolinizaMap** is a collaborative platform for monitoring and documenting pollinator wildlife. It allows citizens to report sightings of pollinating animals, such as bees, butterflies, and hummingbirds, while researchers and administrators help ensure the quality and reliability of the collected data.
 
-Projeto Final da disciplina Desenvolvimento Web 3 (CJOWEB3) — IFSP Campos do Jordão.
+The platform provides an interactive map where users can explore wildlife sightings, filter records by species and region, and contribute new observations. It also includes a validation workflow and administrative tools for managing species and geographic regions.
 
-## Tecnologias
+The project was developed as the final assignment for the Web Development 3 (CJOWEB3) course at the Federal Institute of São Paulo (IFSP), Campos do Jordão campus.
 
-Angular 22 · TypeScript · Tailwind CSS · Leaflet · RxJS · JWT
+## Features
 
-## Funcionalidades
+- **User authentication:** Account registration and login with JWT-based authentication.
+- **Interactive map:** Explore wildlife sightings through a map powered by Leaflet.
+- **Sightings management:** Register, edit, and delete wildlife observations according to user permissions.
+- **Advanced filtering:** Filter sightings by species, region, and validation status.
+- **Observation validation:** Researchers and administrators can review, approve, or reject pending sightings, including validation notes.
+- **Species management:** Administrators can create, update, and remove species.
+- **Region management:** Administrators can manage the geographic regions available on the platform.
+- **Role-based access control:** Different permissions and features are available depending on the user's role.
+- **Accessible observation list:** An alternative text-based view of sightings complements the interactive map.
 
-- **Autenticação:** login e cadastro com JWT, validação de formulários e mensagens de erro por campo
-- **Mapa:** avistamentos exibidos em mapa interativo (Leaflet), com aviso quando a API falha
-- **Filtros:** por espécie, região e status, aplicados ao mapa e à lista ao mesmo tempo (filtragem feita pela API)
-- **Lista de avistamentos:** alternativa textual ao mapa, para leitores de tela
-- **Novo avistamento:** formulário com escolha do local clicando no mapa e mensagens de validação por campo
-- **Editar e excluir avistamento:** o autor pode editar e excluir enquanto o avistamento estiver pendente; o administrador pode excluir qualquer um
-- **Validação:** pesquisadores e administradores aprovam ou rejeitam avistamentos pendentes, com nota
-- **Gestão de espécies e regiões:** cadastro, edição e exclusão, exclusivo para administradores
-- **Interface por papel:** os links e as ações da tela só aparecem para quem tem permissão, e a API confere o papel em cada requisição
-- **Segurança:** rotas protegidas por guards, token expirado descartado e logout automático em respostas 401
-- **Navegação:** página "não encontrada" para endereços inexistentes
+## User Roles and Permissions
 
-## Papéis e permissões
+The platform supports three user roles:
 
-| Ação | CIDADAO | PESQUISADOR | ADMIN |
+| Action | Citizen | Researcher | Admin |
 |---|---|---|---|
-| Ver avistamentos | Apenas os próprios | Todos | Todos |
-| Registrar avistamento | Sim | Sim | Sim |
-| Editar avistamento | Próprio, se pendente | Próprio, se pendente | Próprio, se pendente |
-| Excluir avistamento | Próprio, se pendente | Próprio, se pendente | Qualquer um |
-| Validar avistamento | Não | Sim | Sim |
-| Gerenciar espécies e regiões | Não | Não | Sim |
+| View sightings | Own sightings | All sightings | All sightings |
+| Register sightings | Yes | Yes | Yes |
+| Edit sightings | Own, if pending | Own, if pending | Own, if pending |
+| Delete sightings | Own, if pending | Own, if pending | Any sighting |
+| Validate sightings | No | Yes | Yes |
+| Manage species and regions | No | No | Yes |
 
-Uma espécie ou região que já tem avistamentos registrados não pode ser excluída. Contas criadas pela tela de cadastro sempre recebem o papel CIDADAO.
+Additional rules:
+- Species and regions associated with existing sightings cannot be deleted.
+- Accounts created through the registration page are automatically assigned the `CIDADAO` role.
 
-## Rotas
+## Technology Stack
 
-| Rota | Acesso | Descrição |
-|---|---|---|
-| `/login` | Público | Login |
-| `/register` | Público | Cadastro de usuário |
-| `/mapa` | Autenticado | Mapa, filtros e lista de avistamentos |
-| `/avistamentos/novo` | Autenticado | Registrar avistamento |
-| `/avistamentos/:id/editar` | Autenticado | Editar o próprio avistamento pendente |
-| `/validacao` | PESQUISADOR / ADMIN | Aprovar ou rejeitar avistamentos pendentes |
-| `/admin/especies` | ADMIN | Gerenciar espécies |
-| `/admin/regioes` | ADMIN | Gerenciar regiões |
-| `**` | Público | Página "não encontrada" |
+The project uses a full-stack architecture, with a separate frontend and backend communicating through a REST API.
 
-## Pré-requisitos
+**Frontend**
+- Angular 22
+- TypeScript
+- Tailwind CSS
+- Leaflet
+- RxJS
 
-- Node.js **22.22.3 ou superior** (ou 24.15+ / 26+). Versões anteriores não executam o Angular CLI 22.
+**Backend**
 - Java 17
-- Docker (para o PostgreSQL)
+- Spring Boot
+- Spring Security
+- JWT
+- REST API
 
-## Como rodar
+**Database and Tools**
+- PostgreSQL
+- Flyway
+- Docker
+- Maven
 
-### 1. Back-end
+## Project Architecture
+
+```text
+PolinizaMap/
+├── backend/
+│   ├── src/
+│   │   └── main/
+│   ├── docker-compose.yml
+│   └── pom.xml
+│
+└── frontend/
+    ├── src/
+    │   └── app/
+    │       ├── core/
+    │       ├── shared/
+    │       └── features/
+    └── package.json
+```
+
+The application follows a client-server architecture:
+
+- **Frontend:** Provides the user interface, map visualization, forms, and navigation.
+- **Backend:** Handles business rules, authentication, authorization, data validation, and API endpoints.
+- **Database:** Stores users, species, geographic regions, and wildlife sightings.
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 22.22.3 or later (or 24.15+ / 26+).
+- Java 17.
+- Docker.
+- npm.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/thomasbatista/polinizamap.git
+cd polinizamap
+```
+
+### 2. Start the backend and database
 
 ```bash
 cd backend
 docker compose up -d
 ```
 
-Defina a variável `JWT_KEY` com um segredo longo e aleatório (o back-end não inicia sem ela).
+Set the `JWT_KEY` environment variable with a long, random secret. The backend requires this variable to start.
 
-PowerShell:
+**PowerShell:**
 
 ```powershell
-$env:JWT_KEY = "troque-por-um-segredo-longo-e-aleatorio"
+$env:JWT_KEY = "your-long-random-secret"
 ./mvnw spring-boot:run
 ```
 
-Bash:
+**Bash:**
 
 ```bash
-export JWT_KEY="troque-por-um-segredo-longo-e-aleatorio"
+export JWT_KEY="your-long-random-secret"
 ./mvnw spring-boot:run
 ```
 
-A API fica em `http://localhost:8080` e a documentação Swagger em `http://localhost:8080/swagger-ui.html`. Por padrão ela aceita requisições de `http://localhost:4200`.
+The backend API will be available at:
 
-### 2. Front-end
+- API: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui.html
+
+By default, the API accepts requests from `http://localhost:4200`.
+
+### 3. Start the frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
@@ -90,45 +140,57 @@ npm install
 npm start
 ```
 
-Acesse `http://localhost:4200`.
+Access the application at:
 
-## Contas de demonstração
+http://localhost:4200
 
-Criadas automaticamente por migration (Flyway), com a mesma senha:
+## Demo Accounts
 
-| Email | Senha | Role |
+The following accounts are automatically created through Flyway database migrations. All accounts share the same password.
+
+| Email | Password | Role |
 |---|---|---|
 | visitante@polinizamap.com | polinizamap123 | CIDADAO |
 | pesquisador.demo@polinizamap.com | polinizamap123 | PESQUISADOR |
 | admin.demo@polinizamap.com | polinizamap123 | ADMIN |
 
-Sugestão de roteiro de teste: registre um avistamento como CIDADAO, aprove-o como PESQUISADOR e, como ADMIN, gerencie espécies e regiões em **Espécies** e **Regiões** no menu.
+**Suggested testing workflow:**
 
-## Estrutura do projeto
+1. Log in as a citizen and register a new wildlife sighting.
+2. Log in as a researcher and approve or reject the pending sighting.
+3. Log in as an administrator and explore the species and region management features.
 
-```
+## Frontend Structure
+
+```text
 src/app/
-├── core/          # guards, interceptors, models e services
-├── shared/        # navbar, location-picker e configuração dos ícones do Leaflet
+├── core/          # Guards, interceptors, models, and services
+├── shared/        # Navbar, location picker, and Leaflet icon configuration
 └── features/
-    ├── auth/          # login e register
-    ├── map/           # mapa, filtros e lista de avistamentos
-    ├── avistamentos/  # novo-avistamento (criar e editar) e validacao
-    ├── admin/         # especies-admin e regioes-admin
-    └── not-found/     # página 404
+    ├── auth/          # Login and registration
+    ├── map/           # Map, filters, and sightings list
+    ├── avistamentos/  # Create, edit, and validate sightings
+    ├── admin/         # Species and region management
+    └── not-found/     # 404 page
 ```
 
-## Build e testes
+## Running Tests
+
+**Frontend:**
 
 ```bash
 cd frontend
-npm run build   # build de produção em dist/
-npm test        # testes unitários
+npm test
+npm run build
 ```
 
-Back-end:
+**Backend:**
 
 ```bash
 cd backend
 ./mvnw test
 ```
+
+---
+
+Developed as an academic project at **IFSP – Federal Institute of São Paulo, Campos do Jordão**.
